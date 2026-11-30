@@ -22,7 +22,7 @@ function initLoginPage() {
   });
 
   // URL base da API. Ajuste aqui se a API rodar em outro endereço/porta.
-  const API_BASE_URL = "http://localhost:3000";
+  const API_BASE_URL = "https://utilistore-p3zv.onrender.com";
 
   // Envio do formulário de login
   loginForm.addEventListener("submit", async (event) => {
