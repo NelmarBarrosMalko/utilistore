@@ -1,340 +1,620 @@
-/* UtiliStore - Dashboard do cliente
-   Dados demonstrativos e funcionalidades executadas no navegador. */
+/* ===========================================================
+   DASHBOARD.JS
+   Controla o dashboard: menu, busca, pedidos, produtos,
+   notificações, carrinho, favoritos e a tela de perfil.
+   Depende de utils.js.
+   Perfil integrado à API; pedidos e produtos demonstrativos.
+   =========================================================== */
 
-// Dados demonstrativos
-const cliente = JSON.parse(
-  localStorage.getItem("utilistoreCliente") || '{"nome":"Cliente"}'
-);
-
+/* -----------------------------------------------------------
+   DADOS DE EXEMPLO
+   ----------------------------------------------------------- */
 const STATUS = {
-  pago: "Pago",
-  preparacao: "Em preparação",
+  processando: "Processando",
   enviado: "Enviado",
   entregue: "Entregue",
   cancelado: "Cancelado",
 };
 
-const pedidos = [
-  { id: "#UT-10482", produto: "Fone Bluetooth Pro", data: "28/09/2026", valor: 189.9, status: "enviado" },
-  { id: "#UT-10455", produto: "Mochila Executiva 25L", data: "24/09/2026", valor: 129, status: "preparacao" },
-  { id: "#UT-10431", produto: "Carregador Turbo 65W", data: "20/09/2026", valor: 89.9, status: "pago" },
-  { id: "#UT-10397", produto: "Garrafa Térmica 1L", data: "12/09/2026", valor: 64.5, status: "entregue" },
-  { id: "#UT-10360", produto: "Luminária de Mesa LED", data: "05/09/2026", valor: 99, status: "cancelado" },
-  { id: "#UT-10318", produto: "Mouse Sem Fio Ergonômico", data: "29/08/2026", valor: 74.9, status: "entregue" },
+const ORDERS = [
+  { id: "#1048", product: "Fone de ouvido Bluetooth", date: "21/11/2026", value: 189.9, status: "processando", payment: "Cartão de crédito (3x)", delivery: "Previsão: 28/11/2026" },
+  { id: "#1042", product: "Carregador portátil 10.000 mAh", date: "18/11/2026", value: 129.9, status: "enviado", payment: "Pix", delivery: "Previsão: 25/11/2026" },
+  { id: "#1037", product: "Mouse sem fio", date: "09/11/2026", value: 79.9, status: "entregue", payment: "Cartão de crédito", delivery: "Entregue em 14/11/2026" },
+  { id: "#1029", product: "Teclado mecânico", date: "02/11/2026", value: 349.0, status: "entregue", payment: "Boleto", delivery: "Entregue em 08/11/2026" },
+  { id: "#1021", product: "Capa para notebook 15\"", date: "25/10/2026", value: 59.9, status: "cancelado", payment: "Pix", delivery: "Pedido cancelado" },
 ];
 
-const produtos = [
-  { id: 1, nome: "Fone de Ouvido Bluetooth com Cancelamento de Ruído", preco: 189.9, antigo: 299.9, nota: 4.8, aval: 1243, icone: "bx-headphone", cor: ["#112058", "#35509c"] },
-  { id: 2, nome: "Smartwatch Fitness com GPS", preco: 249, antigo: 399, nota: 4.6, aval: 876, icone: "bx-watch", cor: ["#1c3080", "#4a6cd0"] },
-  { id: 3, nome: "Mochila Executiva Impermeável 25L", preco: 129, antigo: null, nota: 4.7, aval: 532, icone: "bx-briefcase", cor: ["#1b2f70", "#5a73c4"] },
-  { id: 4, nome: "Carregador Turbo USB-C 65W", preco: 89.9, antigo: 119.9, nota: 4.9, aval: 2105, icone: "bx-plug", cor: ["#0e1a4a", "#2b4496"] },
-  { id: 5, nome: "Luminária de Mesa LED Dobrável", preco: 99, antigo: 149, nota: 4.5, aval: 310, icone: "bx-bulb", cor: ["#25398a", "#6b86d6"] },
-  { id: 6, nome: "Garrafa Térmica Inox 1 Litro", preco: 64.5, antigo: null, nota: 4.8, aval: 987, icone: "bx-water", cor: ["#112058", "#4562b8"] },
-  { id: 7, nome: "Mouse Sem Fio Ergonômico", preco: 74.9, antigo: 99.9, nota: 4.4, aval: 654, icone: "bx-mouse", cor: ["#1c3080", "#3c5bb0"] },
-  { id: 8, nome: "Caixa de Som Portátil à Prova d'Água", preco: 159.9, antigo: 229.9, nota: 4.7, aval: 1520, icone: "bx-speaker", cor: ["#162668", "#5271c9"] },
+const PRODUCTS = [
+  { id: 1, name: "Fone Bluetooth", category: "Áudio", price: 189.9, oldPrice: 249.9, icon: "bx-headphone" },
+  { id: 2, name: "Mouse sem fio", category: "Periféricos", price: 79.9, icon: "bx-mouse" },
+  { id: 3, name: "Teclado mecânico", category: "Periféricos", price: 349.0, oldPrice: 399.0, icon: "bx-keyboard" },
+  { id: 4, name: "Smartwatch", category: "Wearables", price: 459.9, icon: "bx-watch" },
+  { id: 5, name: "Caixa de som portátil", category: "Áudio", price: 219.0, oldPrice: 279.0, icon: "bx-speaker" },
+  { id: 6, name: "Notebook 15\"", category: "Computadores", price: 3299.0, icon: "bx-laptop" },
+  { id: 7, name: "Câmera de ação", category: "Fotografia", price: 599.0, icon: "bx-camera" },
+  { id: 8, name: "Smartphone 128 GB", category: "Celulares", price: 1899.0, oldPrice: 2199.0, icon: "bx-mobile" },
 ];
 
-const notificacoes = [
-  { icone: "bx-package", titulo: "Pedido #UT-10482 enviado", sub: "Chega em até 3 dias úteis", nova: true },
-  { icone: "bx-purchase-tag", titulo: "Cupom de 10% disponível", sub: "Válido até domingo", nova: true },
-  { icone: "bx-check-circle", titulo: "Pedido #UT-10397 entregue", sub: "Avalie sua compra", nova: false },
-];
+const CART_KEY = "utilistore_cart";
+const FAVS_KEY = "utilistore_favs";
 
-// Estado da página
-const $ = (id) => document.getElementById(id);
-const favoritos = new Set([3]);
-let carrinho = 0;
-let filtroStatus = "todos";
-let busca = "";
-let toastTimer;
-
-const moeda = (valor) => valor.toLocaleString("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
-
-function toast(mensagem) {
-  document.querySelector(".toast")?.remove();
-  const elemento = document.createElement("div");
-  elemento.className = "toast";
-  elemento.textContent = mensagem;
-  document.body.appendChild(elemento);
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => elemento.remove(), 2200);
+/* -----------------------------------------------------------
+   FUNÇÕES AUXILIARES
+   ----------------------------------------------------------- */
+function brl(value) {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-// Cards de resumo
-function renderStats() {
-  const emAndamento = pedidos.filter((p) =>
-    ["pago", "preparacao", "enviado"].includes(p.status)
-  ).length;
-  const entregues = pedidos.filter((p) => p.status === "entregue").length;
-  const cards = [
-    ["bx-shopping-bag", pedidos.length, "Pedidos realizados", "Nos últimos 60 dias", "todos"],
-    ["bx-time-five", emAndamento, "Em andamento", "Aguardando entrega", "preparacao"],
-    ["bx-package", entregues, "Pedidos entregues", "Compras concluídas", "entregue"],
-    ["bx-heart", favoritos.size, "Favoritos", "Produtos salvos", null],
-  ];
-
-  $("stats").innerHTML = cards.map(([icone, total, titulo, info], i) => `
-    <button class="stat" data-i="${i}">
-      <span class="stat-icon"><i class="bx ${icone}"></i></span>
-      <span><strong>${total}</strong><span>${titulo}</span><small>${info}</small></span>
-    </button>
-  `).join("");
+// Remove acentos e deixa em minúsculas (busca mais amigável)
+function normalize(text) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-// Filtros e lista de pedidos
-function renderFilters() {
-  const opcoes = [["todos", "Todos"], ...Object.entries(STATUS)];
-  $("orderFilters").innerHTML = opcoes.map(([chave, nome]) => `
-    <button class="chip ${chave === filtroStatus ? "active" : ""}" data-k="${chave}">${nome}</button>
-  `).join("");
+function loadList(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
 }
 
-function renderOrders() {
-  const lista = pedidos.filter((p) =>
-    filtroStatus === "todos" || p.status === filtroStatus
-  );
-
-  $("ordersEmpty").hidden = lista.length > 0;
-  $("ordersBody").innerHTML = lista.map((p) => `
-    <tr>
-      <td class="order-id" data-label="Pedido">${p.id}</td>
-      <td data-label="Produto">${p.produto}</td>
-      <td data-label="Data">${p.data}</td>
-      <td data-label="Valor">${moeda(p.valor)}</td>
-      <td data-label="Status"><span class="status ${p.status}">${STATUS[p.status]}</span></td>
-      <td class="action"><button class="btn-outline" data-id="${p.id}">Ver detalhes</button></td>
-    </tr>
-  `).join("");
+function saveList(key, list) {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch (e) {
+    /* sem espaço ou bloqueado: ignora */
+  }
 }
 
-function abrirPedido(id) {
-  const pedido = pedidos.find((p) => p.id === id);
-  if (!pedido) return;
-
-  $("orderModalBody").innerHTML = `
-    <dt>Pedido</dt><dd>${pedido.id}</dd>
-    <dt>Produto</dt><dd>${pedido.produto}</dd>
-    <dt>Data</dt><dd>${pedido.data}</dd>
-    <dt>Valor</dt><dd>${moeda(pedido.valor)}</dd>
-    <dt>Status</dt><dd><span class="status ${pedido.status}">${STATUS[pedido.status]}</span></dd>
-  `;
-  $("orderModal").hidden = false;
+function setBadge(element, count) {
+  element.textContent = count > 99 ? "99+" : String(count);
+  element.hidden = count === 0;
 }
 
-const fecharPedido = () => { $("orderModal").hidden = true; };
-
-// Produtos, pesquisa e carrinho
-function renderProducts() {
-  const termo = busca.trim().toLowerCase();
-  const lista = produtos.filter((p) => p.nome.toLowerCase().includes(termo));
-  $("productsEmpty").hidden = lista.length > 0;
-
-  $("productGrid").innerHTML = lista.map((p) => {
-    const desconto = p.antigo
-      ? Math.round((1 - p.preco / p.antigo) * 100)
-      : 0;
-    const favoritado = favoritos.has(p.id);
-
-    return `
-      <article class="product">
-        <div class="p-img" style="background:linear-gradient(135deg,${p.cor[0]},${p.cor[1]})">
-          <i class="bx ${p.icone}"></i>
-          ${desconto ? `<span class="discount">-${desconto}%</span>` : ""}
-          <button class="fav ${favoritado ? "on" : ""}" data-id="${p.id}" aria-label="Favoritar">
-            <i class="bx ${favoritado ? "bxs-heart" : "bx-heart"}"></i>
-          </button>
-        </div>
-        <div class="p-body">
-          <h3 class="p-name">${p.nome}</h3>
-          <div class="rating"><i class="bx bxs-star"></i>${p.nota.toFixed(1)} (${p.aval.toLocaleString("pt-BR")} avaliações)</div>
-          <div><span class="price">${moeda(p.preco)}</span>${p.antigo ? `<span class="old-price">${moeda(p.antigo)}</span>` : ""}</div>
-          <button class="btn-primary add" data-id="${p.id}"><i class="bx bx-cart-add"></i>Adicionar</button>
-        </div>
-      </article>
-    `;
-  }).join("");
+// Aviso rápido na parte de baixo da tela
+function showToast(message) {
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2600);
 }
 
-function atualizarCarrinho() {
-  $("cartBadge").textContent = carrinho;
-  $("cartBadge").hidden = carrinho === 0;
-}
-
-// Menus, navegação e autenticação
-const sidebar = $("sidebar");
-const notifMenu = $("notifMenu");
-const userMenu = $("userMenu");
-
-function abrirMenu() {
-  sidebar.classList.add("open");
-  $("overlay").hidden = false;
-}
-
-function fecharMenu() {
-  sidebar.classList.remove("open");
-  $("overlay").hidden = true;
-}
-
-function selecionarSecao(nome) {
-  document.querySelectorAll("#nav .nav-item").forEach((botao) => {
-    botao.classList.toggle("active", botao.dataset.label === nome);
+/* -----------------------------------------------------------
+   INICIALIZAÇÃO DA PÁGINA
+   ----------------------------------------------------------- */
+async function contaApi(rota, metodo = "GET", dados) {
+  const resposta = await fetch("http://localhost:3000/api/" + rota, {
+    method: metodo, headers: { Authorization: "Bearer " + localStorage.getItem("utilistoreToken"), "Content-Type": "application/json" },
+    ...(dados ? { body: JSON.stringify(dados) } : {})
   });
-  if (nome !== "Dashboard") toast(`A seção "${nome}" ainda não foi implementada.`);
-  fecharMenu();
+  const resultado = resposta.status === 204 ? {} : await resposta.json();
+  if (!resposta.ok) { const erro = new Error(resultado.message || "Falha na operação."); erro.status = resposta.status; throw erro; }
+  return resultado;
 }
-
 function sair() {
   localStorage.removeItem("utilistoreToken");
   localStorage.removeItem("utilistoreCliente");
   window.location.href = "index.html";
 }
+async function initDashboard() {
+  if (!localStorage.getItem("utilistoreToken")) return sair();
+  let cliente;
+  try { cliente = await contaApi("auth/me"); }
+  catch (erro) { if ([401,403,404].includes(erro.status)) return sair(); alert("Não foi possível carregar o perfil. Recarregue a página."); return; }
+  const avatarKey = "utilistore_avatar_" + cliente.id;
+  const session = { name: cliente.nome, email: cliente.email, phone: cliente.telefone, bio: cliente.biografia || "", type: "usuario", avatar: localStorage.getItem(avatarKey) || "" };
+  document.getElementById("profCpf").value = cliente.cpf || "";
 
-function renderNotifs() {
-  const novas = notificacoes.filter((n) => n.nova).length;
-  $("notifBadge").textContent = novas;
-  $("notifBadge").hidden = novas === 0;
-  notifMenu.innerHTML = `<h4>Notificações</h4>${notificacoes.map((n) => `
-    <div class="notif ${n.nova ? "unread" : ""}">
-      <i class="bx ${n.icone}"></i><div>${n.titulo}<small>${n.sub}</small></div>
-    </div>
-  `).join("")}`;
-}
+  // Sem login: volta para a tela inicial
+  if (!session) {
+    window.location.href = "index.html";
+    return;
+  }
 
-function alternarMenu(menu) {
-  [notifMenu, userMenu].filter((item) => item !== menu).forEach((item) => {
-    item.hidden = true;
+  /* ---------- Elementos ---------- */
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+  const menuBtn = document.getElementById("menuBtn");
+
+  const notifBtn = document.getElementById("notifBtn");
+  const notifMenu = document.getElementById("notifMenu");
+  const notifBadge = document.getElementById("notifBadge");
+  const userBtn = document.getElementById("userBtn");
+  const userMenu = document.getElementById("userMenu");
+  const cartBtn = document.getElementById("cartBtn");
+  const cartBadge = document.getElementById("cartBadge");
+
+  const searchForm = document.getElementById("searchForm");
+  const searchInput = document.getElementById("searchInput");
+
+  const statsBox = document.getElementById("stats");
+  const orderFilters = document.getElementById("orderFilters");
+  const ordersBody = document.getElementById("ordersBody");
+  const ordersEmpty = document.getElementById("ordersEmpty");
+  const productGrid = document.getElementById("productGrid");
+  const productsEmpty = document.getElementById("productsEmpty");
+
+  const orderModal = document.getElementById("orderModal");
+  const orderModalBody = document.getElementById("orderModalBody");
+
+  /* ---------- Estado ---------- */
+  let currentFilter = "todos";
+  let cart = loadList(CART_KEY);
+  let favs = loadList(FAVS_KEY);
+  let notifs = [
+    { id: 1, text: "Seu pedido #1042 saiu para entrega.", time: "Há 2 horas", read: false },
+    { id: 2, text: "Novas ofertas em eletrônicos para você.", time: "Ontem", read: false },
+    { id: 3, text: "Pedido #1037 entregue com sucesso.", time: "Há 9 dias", read: true },
+  ];
+
+  /* =========================================================
+     NAVEGAÇÃO ENTRE TELAS
+     ========================================================= */
+  function showView(name) {
+    document.querySelectorAll(".view").forEach((view) => {
+      view.hidden = view.id !== "view-" + name;
+    });
+  }
+
+  function setActiveNav(label) {
+    document.querySelectorAll("#nav .nav-item").forEach((item) => {
+      item.classList.toggle("active", item.dataset.label === label);
+    });
+  }
+
+  function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function navigate(label) {
+    setActiveNav(label);
+    closeSidebar();
+    closeMenus();
+
+    if (label === "Configurações") { showView("settings"); window.scrollTo(0,0); return; }
+    if (label === "Perfil") {
+      showView("profile");
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (label === "Dashboard" || label === "Meus pedidos" || label === "Produtos") {
+      showView("home");
+      if (label === "Meus pedidos") scrollToSection("ordersSection");
+      else if (label === "Produtos") scrollToSection("productsSection");
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // Carrinho, Favoritos, Endereços, Configurações: ainda em construção
+    document.getElementById("placeholderTitle").textContent = label;
+    showView("placeholder");
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("#nav .nav-item").forEach((item) => {
+    item.addEventListener("click", () => navigate(item.dataset.label));
   });
-  menu.hidden = !menu.hidden;
-}
 
-// Eventos: listeners únicos para elementos que são atualizados dinamicamente
-$("stats").addEventListener("click", (event) => {
-  const botao = event.target.closest(".stat");
-  if (!botao) return;
+  // Menu lateral no celular
+  function openSidebar() {
+    sidebar.classList.add("open");
+    overlay.hidden = false;
+  }
 
-  const filtros = ["todos", "preparacao", "entregue", null];
-  filtroStatus = filtros[Number(botao.dataset.i)];
-  if (filtroStatus === null) return toast(`Você tem ${favoritos.size} produto(s) favorito(s).`);
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    overlay.hidden = true;
+  }
 
-  renderFilters();
-  renderOrders();
-  $("ordersBody").scrollIntoView({ behavior: "smooth", block: "center" });
-});
+  menuBtn.addEventListener("click", openSidebar);
+  overlay.addEventListener("click", closeSidebar);
 
-$("orderFilters").addEventListener("click", (event) => {
-  const botao = event.target.closest(".chip");
-  if (!botao) return;
-  filtroStatus = botao.dataset.k;
-  renderFilters();
-  renderOrders();
-});
+  /* ---------- Sair ---------- */
+  function logout() {
+    sair();
+  }
 
-$("ordersBody").addEventListener("click", (event) => {
-  const botao = event.target.closest(".btn-outline");
-  if (botao) abrirPedido(botao.dataset.id);
-});
+  document.getElementById("logoutBtn").addEventListener("click", logout);
+  document.getElementById("logoutBtn2").addEventListener("click", logout);
 
-$("productGrid").addEventListener("click", (event) => {
-  const favorito = event.target.closest(".fav");
-  const adicionar = event.target.closest(".add");
+  /* =========================================================
+     MENUS SUSPENSOS (notificações e usuário)
+     ========================================================= */
+  function closeMenus() {
+    notifMenu.hidden = true;
+    userMenu.hidden = true;
+  }
 
-  if (favorito) {
-    const id = Number(favorito.dataset.id);
-    favoritos.has(id) ? favoritos.delete(id) : favoritos.add(id);
-    toast(favoritos.has(id) ? "Adicionado aos favoritos." : "Removido dos favoritos.");
+  notifBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const wasHidden = notifMenu.hidden;
+    closeMenus();
+    notifMenu.hidden = !wasHidden;
+  });
+
+  userBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const wasHidden = userMenu.hidden;
+    closeMenus();
+    userMenu.hidden = !wasHidden;
+  });
+
+  userMenu.querySelectorAll("[data-go]").forEach((btn) => {
+    btn.addEventListener("click", () => navigate(btn.dataset.go));
+  });
+
+  // Clicar fora fecha os menus
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".menu-wrap")) closeMenus();
+  });
+
+  cartBtn.addEventListener("click", () => navigate("Carrinho"));
+
+  /* ---------- Notificações ---------- */
+  function renderNotifs() {
+    const unread = notifs.filter((n) => !n.read).length;
+    setBadge(notifBadge, unread);
+
+    notifMenu.innerHTML =
+      '<div class="dropdown-head"><strong>Notificações</strong>' +
+      '<button type="button" class="link-btn" data-readall>Marcar como lidas</button></div>' +
+      notifs
+        .map(
+          (n) =>
+            `<button type="button" class="notif-item${n.read ? "" : " unread"}" data-notif="${n.id}">` +
+            `<span>${n.text}</span><small>${n.time}</small></button>`
+        )
+        .join("");
+  }
+
+  notifMenu.addEventListener("click", (event) => {
+    // Evita que o clique feche o menu quando a lista é redesenhada
+    event.stopPropagation();
+
+    if (event.target.closest("[data-readall]")) {
+      notifs.forEach((n) => (n.read = true));
+      renderNotifs();
+      return;
+    }
+
+    const item = event.target.closest("[data-notif]");
+    if (item) {
+      const notif = notifs.find((n) => n.id === Number(item.dataset.notif));
+      if (notif) notif.read = true;
+      renderNotifs();
+    }
+  });
+
+  /* =========================================================
+     RESUMO, PEDIDOS E PRODUTOS
+     ========================================================= */
+  function renderStats() {
+    const inProgress = ORDERS.filter((o) => o.status === "processando" || o.status === "enviado").length;
+    const totalSpent = ORDERS.filter((o) => o.status !== "cancelado").reduce((sum, o) => sum + o.value, 0);
+
+    const cards = [
+      { icon: "bx-package", value: ORDERS.length, label: "Pedidos" },
+      { icon: "bx-time-five", value: inProgress, label: "Em andamento" },
+      { icon: "bx-heart", value: favs.length, label: "Favoritos" },
+      { icon: "bx-wallet", value: brl(totalSpent), label: "Total gasto" },
+    ];
+
+    statsBox.innerHTML = cards
+      .map(
+        (c) =>
+          `<div class="stat-card"><span class="stat-icon"><i class="bx ${c.icon}"></i></span>` +
+          `<div><span class="stat-value">${c.value}</span><span class="stat-label">${c.label}</span></div></div>`
+      )
+      .join("");
+  }
+
+  function renderFilters() {
+    const options = [["todos", "Todos"], ...Object.entries(STATUS)];
+    orderFilters.innerHTML = options
+      .map(
+        ([key, label]) =>
+          `<button type="button" class="filter-btn${key === currentFilter ? " active" : ""}" data-filter="${key}">${label}</button>`
+      )
+      .join("");
+  }
+
+  function renderOrders() {
+    const list = currentFilter === "todos" ? ORDERS : ORDERS.filter((o) => o.status === currentFilter);
+
+    ordersBody.innerHTML = list
+      .map(
+        (o) =>
+          `<tr><td><strong>${o.id}</strong></td><td>${o.product}</td><td>${o.date}</td>` +
+          `<td>${brl(o.value)}</td><td><span class="status ${o.status}">${STATUS[o.status]}</span></td>` +
+          `<td><button type="button" class="btn-details" data-order="${o.id}">Detalhes</button></td></tr>`
+      )
+      .join("");
+
+    ordersEmpty.hidden = list.length > 0;
+  }
+
+  orderFilters.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-filter]");
+    if (!btn) return;
+    currentFilter = btn.dataset.filter;
+    renderFilters();
+    renderOrders();
+  });
+
+  function renderProducts() {
+    const term = normalize(searchInput.value.trim());
+    const list = PRODUCTS.filter((p) => !term || normalize(p.name + " " + p.category).includes(term));
+
+    productGrid.innerHTML = list
+      .map((p) => {
+        const isFav = favs.includes(p.id);
+        const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+        return (
+          `<article class="product"><div class="product-img"><i class="bx ${p.icon}"></i>` +
+          (discount ? `<span class="tag">-${discount}%</span>` : "") +
+          `<button type="button" class="fav-btn${isFav ? " active" : ""}" data-fav="${p.id}" aria-label="Favoritar">` +
+          `<i class="bx ${isFav ? "bxs-heart" : "bx-heart"}"></i></button></div>` +
+          `<div class="product-body"><small>${p.category}</small><h3>${p.name}</h3>` +
+          `<div class="price"><strong>${brl(p.price)}</strong>${p.oldPrice ? `<s>${brl(p.oldPrice)}</s>` : ""}</div>` +
+          `<button type="button" class="btn-add" data-add="${p.id}">Adicionar ao carrinho</button></div></article>`
+        );
+      })
+      .join("");
+
+    productsEmpty.hidden = list.length > 0;
+  }
+
+  productGrid.addEventListener("click", (event) => {
+    const addBtn = event.target.closest("[data-add]");
+    const favBtn = event.target.closest("[data-fav]");
+
+    if (addBtn) {
+      cart.push(Number(addBtn.dataset.add));
+      saveList(CART_KEY, cart);
+      setBadge(cartBadge, cart.length);
+      const product = PRODUCTS.find((p) => p.id === Number(addBtn.dataset.add));
+      showToast(`${product.name} adicionado ao carrinho.`);
+    }
+
+    if (favBtn) {
+      const id = Number(favBtn.dataset.fav);
+      favs = favs.includes(id) ? favs.filter((f) => f !== id) : [...favs, id];
+      saveList(FAVS_KEY, favs);
+      renderProducts();
+      renderStats();
+    }
+  });
+
+  /* ---------- Busca e ofertas ---------- */
+  searchInput.addEventListener("input", renderProducts);
+
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
     renderProducts();
-    renderStats();
-  }
-
-  if (adicionar) {
-    carrinho++;
-    atualizarCarrinho();
-    toast("Produto adicionado ao carrinho.");
-  }
-});
-
-$("searchInput").addEventListener("input", (event) => {
-  busca = event.target.value;
-  renderProducts();
-});
-
-$("searchForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  renderProducts();
-  $("productsSection").scrollIntoView({ behavior: "smooth" });
-});
-
-$("menuBtn").addEventListener("click", abrirMenu);
-$("overlay").addEventListener("click", fecharMenu);
-document.querySelectorAll("#nav .nav-item").forEach((botao) => {
-  botao.addEventListener("click", () => selecionarSecao(botao.dataset.label));
-});
-
-$("logoutBtn").addEventListener("click", sair);
-$("logoutBtn2").addEventListener("click", sair);
-
-$("notifBtn").addEventListener("click", (event) => {
-  event.stopPropagation();
-  alternarMenu(notifMenu);
-  if (!notifMenu.hidden) {
-    notificacoes.forEach((n) => { n.nova = false; });
-    $("notifBadge").hidden = true;
-  }
-});
-
-$("userBtn").addEventListener("click", (event) => {
-  event.stopPropagation();
-  alternarMenu(userMenu);
-});
-
-userMenu.querySelectorAll("[data-go]").forEach((botao) => {
-  botao.addEventListener("click", () => {
-    userMenu.hidden = true;
-    selecionarSecao(botao.dataset.go);
+    navigate("Produtos");
   });
-});
 
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".menu-wrap")) {
-    notifMenu.hidden = true;
-    userMenu.hidden = true;
+  document.getElementById("offersBtn").addEventListener("click", () => {
+    navigate("Produtos");
+    showToast("Produtos em oferta estão marcados com a etiqueta de desconto.");
+  });
+
+  /* ---------- Modal de detalhes do pedido ---------- */
+  function openOrderModal(id) {
+    const order = ORDERS.find((o) => o.id === id);
+    if (!order) return;
+
+    const rows = [
+      ["Pedido", order.id],
+      ["Produto", order.product],
+      ["Data", order.date],
+      ["Valor", brl(order.value)],
+      ["Status", STATUS[order.status]],
+      ["Pagamento", order.payment],
+      ["Entrega", order.delivery],
+    ];
+
+    orderModalBody.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    orderModal.hidden = false;
   }
-});
 
-$("cartBtn").addEventListener("click", () => {
-  toast(`Você tem ${carrinho} item(ns) no carrinho.`);
-});
-$("offersBtn").addEventListener("click", () => {
-  $("productsSection").scrollIntoView({ behavior: "smooth" });
-});
-$("closeOrderModal").addEventListener("click", fecharPedido);
-$("orderModal").addEventListener("click", (event) => {
-  if (event.target === $("orderModal")) fecharPedido();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    fecharPedido();
-    fecharMenu();
-    notifMenu.hidden = true;
-    userMenu.hidden = true;
+  function closeOrderModal() {
+    orderModal.hidden = true;
   }
-});
 
-// Atualiza os dados do cliente na interface
-const nomeCliente = cliente.nome || "Cliente";
-$("userName").textContent = nomeCliente;
-$("avatar").textContent = nomeCliente.charAt(0).toUpperCase();
-const tituloBoasVindas = document.querySelector(".welcome h1");
-if (tituloBoasVindas) tituloBoasVindas.textContent = `Olá, ${nomeCliente}! 👋`;
+  ordersBody.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-order]");
+    if (btn) openOrderModal(btn.dataset.order);
+  });
 
-// Primeira renderização
-renderStats();
-renderFilters();
-renderOrders();
-renderProducts();
-renderNotifs();
-atualizarCarrinho();
+  document.getElementById("closeOrderModal").addEventListener("click", closeOrderModal);
+  orderModal.addEventListener("click", (event) => {
+    if (event.target === orderModal) closeOrderModal();
+  });
+
+  // Tecla Esc fecha menus, modal e menu lateral
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeMenus();
+      closeOrderModal();
+      closeSidebar();
+    }
+  });
+
+  /* =========================================================
+     PERFIL
+     ========================================================= */
+  const nameInput = document.getElementById("profName");
+  const emailInput = document.getElementById("profEmail");
+  const phoneInput = document.getElementById("profPhone");
+  const bioInput = document.getElementById("profBio");
+  const nameError = document.getElementById("profNameError");
+  const emailError = document.getElementById("profEmailError");
+  const phoneError = document.getElementById("profPhoneError");
+  const profileAlert = document.getElementById("profileAlert");
+
+  const avatarImg = document.getElementById("avatarImg");
+  const avatarInitials = document.getElementById("avatarInitials");
+  const avatarInput = document.getElementById("avatarInput");
+  const removeAvatarBtn = document.getElementById("removeAvatarBtn");
+  const topAvatar = document.getElementById("avatar");
+
+  function getInitials(name) {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "U";
+    if (parts.length === 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  // Atualiza tudo o que aparece na tela com os dados da sessão
+  function renderProfile() {
+    const typeLabel = session.type === "vendedor" ? "Vendedor" : "Cliente";
+    const initials = getInitials(session.name);
+
+    // Formulário
+    nameInput.value = session.name;
+    emailInput.value = session.email;
+    phoneInput.value = session.phone || "";
+    bioInput.value = session.bio || "";
+    const typeRadio = document.querySelector(`input[name="profType"][value="${session.type}"]`);
+    if (typeRadio) typeRadio.checked = true;
+
+    // Cartão resumo
+    document.getElementById("summaryName").textContent = session.name;
+    document.getElementById("summaryEmail").textContent = session.email;
+    document.getElementById("summaryType").textContent = typeLabel;
+    avatarInitials.textContent = initials;
+
+    // Topo da página e boas-vindas
+    document.getElementById("welcomeName").textContent = session.name.split(" ")[0];
+    document.getElementById("userName").textContent = session.name;
+    document.getElementById("userRole").textContent = typeLabel;
+
+    // Foto (ou iniciais)
+    if (session.avatar) {
+      avatarImg.src = session.avatar;
+      avatarImg.hidden = false;
+      avatarInitials.hidden = true;
+      removeAvatarBtn.hidden = false;
+      topAvatar.style.backgroundImage = `url("${session.avatar}")`;
+      topAvatar.textContent = "";
+    } else {
+      avatarImg.hidden = true;
+      avatarInitials.hidden = false;
+      removeAvatarBtn.hidden = true;
+      topAvatar.style.backgroundImage = "";
+      topAvatar.textContent = initials;
+    }
+  }
+
+  // Salva a sessão e atualiza o cadastro do usuário (caso o e-mail tenha mudado)
+  function persist() { if (session.avatar) localStorage.setItem(avatarKey, session.avatar); else localStorage.removeItem(avatarKey); }
+
+  /* ---------- Foto de perfil ---------- */
+  avatarInput.addEventListener("change", () => {
+    const file = avatarInput.files[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) { showAlert(profileAlert, "Selecione uma imagem válida.", "error"); return; }
+    if (file.size > 1024 * 1024) {
+      showAlert(profileAlert, "A imagem deve ter no máximo 1 MB.", "error");
+      avatarInput.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const previous = session.avatar;
+      session.avatar = reader.result;
+      try {
+        persist(session.email);
+        hideAlert(profileAlert);
+      } catch (e) {
+        session.avatar = previous;
+        showAlert(profileAlert, "Não foi possível salvar a foto (imagem muito grande).", "error");
+      }
+      renderProfile();
+    };
+    reader.readAsDataURL(file);
+    avatarInput.value = "";
+  });
+
+  removeAvatarBtn.addEventListener("click", () => {
+    session.avatar = "";
+    persist(session.email);
+    renderProfile();
+  });
+
+  /* ---------- Salvar alterações ---------- */
+  document.getElementById("profileForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    hideAlert(profileAlert);
+    setFieldError(nameError, "");
+    setFieldError(emailError, "");
+    setFieldError(phoneError, "");
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const bio = bioInput.value.trim();
+    const type = document.querySelector('input[name="profType"]:checked').value;
+
+    let hasError = false;
+
+    if (!name) {
+      setFieldError(nameError, "Informe seu nome completo.");
+      hasError = true;
+    }
+
+    if (!email) {
+      setFieldError(emailError, "Informe seu e-mail.");
+      hasError = true;
+    } else if (!isValidEmail(email)) {
+      setFieldError(emailError, "Digite um e-mail válido.");
+      hasError = true;
+    }
+
+    if (phone && phone.replace(/\D/g, "").length < 10) {
+      setFieldError(phoneError, "Digite um telefone válido com DDD.");
+      hasError = true;
+    }
+
+    if (hasError) {
+      showAlert(profileAlert, "Corrija os campos destacados para continuar.", "error");
+      return;
+    }
+
+    try {
+      const dados = await contaApi("clientes/me", "PUT", { nome: name, email, telefone: phone, biografia: bio, tipo: type });
+      Object.assign(session, { name: dados.nome, email: dados.email, phone: dados.telefone, bio: dados.biografia || "" });
+      renderProfile();
+      showAlert(profileAlert, "Perfil atualizado com sucesso!", "success");
+    } catch (erro) { showAlert(profileAlert, erro.message, "error"); }
+  });
+  for (const [id, rota, metodo] of [["senhaForm", "clientes/me/senha", "PUT"], ["excluirForm", "clientes/me", "DELETE"]]) {
+    document.getElementById(id).addEventListener("submit", async event => {
+      event.preventDefault();
+      if (metodo === "DELETE" && !confirm("Excluir sua conta permanentemente?")) return;
+      try {
+        await contaApi(rota, metodo, Object.fromEntries(new FormData(event.target)));
+        if (metodo === "DELETE") { localStorage.removeItem(avatarKey); sair(); }
+        else { event.target.reset(); document.getElementById("settingsMessage").textContent = "Senha alterada."; }
+      } catch (erro) { document.getElementById("settingsMessage").textContent = erro.message; }
+    });
+  }
+
+  /* ---------- Primeira renderização ---------- */
+  renderProfile();
+  renderNotifs();
+  setBadge(cartBadge, cart.length);
+  renderStats();
+  renderFilters();
+  renderOrders();
+  renderProducts();
+  showView("home");
+}
+
+document.addEventListener("DOMContentLoaded", initDashboard);

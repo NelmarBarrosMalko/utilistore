@@ -9,7 +9,6 @@ function initRegisterPage() {
     cpf: document.getElementById("regCpf"),
     email: document.getElementById("regEmail"),
     telefone: document.getElementById("regPhone"),
-    dataNascimento: document.getElementById("birthDate"),
     senha: document.getElementById("regPassword"),
     confirmarSenha: document.getElementById("confirmPassword")
   };
@@ -18,7 +17,6 @@ function initRegisterPage() {
     cpf: document.getElementById("regCpfError"),
     email: document.getElementById("regEmailError"),
     telefone: document.getElementById("regPhoneError"),
-    dataNascimento: document.getElementById("birthDateError"),
     senha: document.getElementById("regPasswordError"),
     confirmarSenha: document.getElementById("confirmPasswordError")
   };
@@ -44,7 +42,7 @@ function initRegisterPage() {
     event.preventDefault();
     hideAlert(alertBox);
     Object.values(errors).forEach((el) => setFieldError(el, ""));
-    const dados = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value.trim()]));
+    const dados = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, key.toLowerCase().includes("senha") ? input.value : input.value.trim()]));
     let invalido = false;
     const erro = (campo, mensagem) => { setFieldError(errors[campo], mensagem); invalido = true; };
 
@@ -52,12 +50,11 @@ function initRegisterPage() {
     if (dados.cpf.replace(/\D/g, "").length !== 11) erro("cpf", "Informe um CPF com 11 números.");
     if (!isValidEmail(dados.email)) erro("email", "Digite um e-mail válido.");
     if (dados.telefone.replace(/\D/g, "").length < 10) erro("telefone", "Informe um telefone com DDD.");
-    if (!dados.dataNascimento) erro("dataNascimento", "Informe sua data de nascimento.");
     if (dados.senha.length < 8 || !/[A-Za-z]/.test(dados.senha) || !/\d/.test(dados.senha)) erro("senha", "Use ao menos 8 caracteres, com letras e números.");
     if (dados.confirmarSenha !== dados.senha) erro("confirmarSenha", "As senhas não coincidem.");
     if (invalido) { showAlert(alertBox, "Corrija os campos destacados para continuar.", "error"); return; }
 
-    // O tipo Vendedor continua visível, mas não altera o cadastro nesta etapa.
+    if (document.querySelector('input[name="registerType"]:checked')?.value !== "usuario") { showAlert(alertBox, "Cadastro exclusivo para clientes.", "error"); return; }
     const botao = form.querySelector('button[type="submit"]');
     botao.disabled = true;
     botao.textContent = "Cadastrando...";
@@ -70,7 +67,6 @@ function initRegisterPage() {
           cpf: dados.cpf,
           email: dados.email,
           telefone: dados.telefone,
-          dataNascimento: dados.dataNascimento,
           senha: dados.senha
         })
       });
