@@ -5,7 +5,7 @@ Páginas e scripts:
 - cadastro.html carrega js/utils.js e js/cadastro.js.
 - dashboard.html carrega js/dashboard.js.
 
-O login continua integrado à API em http://localhost:3000/api/auth/login.
+O login continua integrado à API em https://utilistore-p3zv.onrender.com/api/auth/login.
 O cadastro, os pedidos, os produtos, favoritos, carrinho e notificações do dashboard
 continuam sendo demonstrações no frontend; não estão conectados a um backend.
 
