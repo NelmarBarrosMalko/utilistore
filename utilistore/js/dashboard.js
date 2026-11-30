@@ -85,7 +85,7 @@ function showToast(message) {
    INICIALIZAÇÃO DA PÁGINA
    ----------------------------------------------------------- */
 async function contaApi(rota, metodo = "GET", dados) {
-  const resposta = await fetch("http://localhost:3000/api/" + rota, {
+  const resposta = await fetch("https://utilistore-p3zv.onrender.com/api/" + rota, {
     method: metodo, headers: { Authorization: "Bearer " + localStorage.getItem("utilistoreToken"), "Content-Type": "application/json" },
     ...(dados ? { body: JSON.stringify(dados) } : {})
   });
