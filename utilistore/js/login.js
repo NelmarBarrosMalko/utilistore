@@ -23,6 +23,7 @@ function initLoginPage() {
 
   // URL base da API. Ajuste aqui se a API rodar em outro endereço/porta.
   const API_BASE_URL = "https://utilistore-p3zv.onrender.com";
+  fetch(`${API_BASE_URL}/`).catch(() => {});
 
   // Envio do formulário de login
   loginForm.addEventListener("submit", async (event) => {
