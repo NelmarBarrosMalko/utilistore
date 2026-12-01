@@ -23,7 +23,7 @@ function initLoginPage() {
 
   // URL base da API. Ajuste aqui se a API rodar em outro endereço/porta.
   const API_BASE_URL = "http://localhost:3000";
-
+  fetch(`${API_BASE_URL}/`).catch(() => {});
   // Envio do formulário de login
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
