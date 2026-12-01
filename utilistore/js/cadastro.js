@@ -1,5 +1,6 @@
 /* Cadastro real de clientes: envia os dados para a API UtiliStore. */
 const API_URL = "https://utilistore-p3zv.onrender.com";
+fetch(`${API_BASE_URL}/`).catch(() => {});
 
 function initRegisterPage() {
   const form = document.getElementById("registerForm");
