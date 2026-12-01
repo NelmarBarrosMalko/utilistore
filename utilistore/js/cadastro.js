@@ -1,5 +1,6 @@
 /* Cadastro real de clientes: envia os dados para a API UtiliStore. */
 const API_URL = "http://localhost:3000";
+fetch(`${API_URL}/`).catch(() => {});
 
 function initRegisterPage() {
   const form = document.getElementById("registerForm");
