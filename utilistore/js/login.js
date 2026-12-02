@@ -9,6 +9,11 @@ function initLoginPage() {
   const loginForm = document.getElementById("loginForm");
   const alertBox = document.getElementById("alertBox");
 
+  if (sessionStorage.getItem("utilistoreAccountDeleted") === "1") {
+    sessionStorage.removeItem("utilistoreAccountDeleted");
+    showAlert(alertBox, "Sua conta foi excluída com sucesso!", "success");
+  }
+
   const emailInput = document.getElementById("email");
   const passwordInput = document.getElementById("password");
   const emailError = document.getElementById("emailError");
@@ -90,6 +95,7 @@ function initLoginPage() {
         "success"
       );
       loginForm.reset();
+      resetPasswordVisibility(loginForm);
 
       setTimeout(() => {
         window.location.href = "dashboard.html";

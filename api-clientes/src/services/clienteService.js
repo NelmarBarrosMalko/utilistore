@@ -23,6 +23,12 @@ function tipoPermitido(dados) {
     return [dados.tipo, dados.type, dados.registerType, dados.profType, dados.tipoConta, dados.role].every(tipo => tipo === undefined || tipo === "cliente" || tipo === "usuario");
 }
 
+function isValidName(name) {
+  const chars = Array.from(name.replace(/\s/g, ""));
+  const letters = chars.filter(char => /\p{L}/u.test(char)).length;
+  return name.length >= 3 && name.length <= 150 && letters >= 2 && letters * 2 >= chars.length;
+}
+
 async function cadastrar(dados) {
     if (!tipoPermitido(dados)) return { erro: "Este módulo aceita apenas clientes." };
     const nome = String(dados.nome || "").trim();
@@ -31,7 +37,7 @@ async function cadastrar(dados) {
     const telefone = somenteNumeros(dados.telefone);
     const senha = String(dados.senha || "");
 
-    if (!nome || nome.length < 3 || nome.length > 150) return { erro: "Informe o nome completo." };
+    if (!isValidName(nome)) return { erro: "Informe um nome válido, com predominância de letras (3 a 150 caracteres)." };
     if (!cpfValido(cpf)) return { erro: "Informe um CPF válido." };
     if (email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Informe um e-mail válido." };
     if (telefone.length < 10 || telefone.length > 11) return { erro: "Informe um telefone com DDD válido." };
@@ -54,7 +60,8 @@ async function atualizar(id, dados) {
     const nome = String(dados.nome || "").trim();
     const email = String(dados.email || "").trim().toLowerCase();
     const telefone = somenteNumeros(dados.telefone);
-    if (nome.length < 3 || nome.length > 150 || email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{10,11}$/.test(telefone)) {
+    if (!isValidName(nome)) return { erro: "Informe um nome válido, com predominância de letras (3 a 150 caracteres).", status: 400 };
+    if (email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{10,11}$/.test(telefone)) {
         return { erro: "Informe nome, e-mail e telefone válidos.", status: 400 };
     }
     const cliente = await clienteModel.buscarPorId(id);
@@ -76,6 +83,7 @@ async function alterarSenha(id, dados) {
     }
     const cliente = await clienteModel.buscarPorId(id);
     if (!cliente || !await bcrypt.compare(senhaAtual, cliente.senha_hash)) return { erro: "Senha atual incorreta.", status: 401 };
+    if (await bcrypt.compare(novaSenha, cliente.senha_hash)) return { erro: "A nova senha deve ser diferente da senha atual.", status: 400 };
     const alterou = await clienteModel.atualizarSenha(id, await bcrypt.hash(novaSenha, 10), cliente.senha_hash);
     if (!alterou) return { erro: "Conta alterada. Tente novamente.", status: 409 };
     return {};
