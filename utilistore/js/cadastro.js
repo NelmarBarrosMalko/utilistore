@@ -47,7 +47,7 @@ function initRegisterPage() {
     let invalido = false;
     const erro = (campo, mensagem) => { setFieldError(errors[campo], mensagem); invalido = true; };
 
-    if (dados.nome.length < 3) erro("nome", "Informe seu nome completo.");
+    if (!isValidName(dados.nome)) erro("nome", "Informe um nome válido, com predominância de letras (3 a 150 caracteres).");
     if (dados.cpf.replace(/\D/g, "").length !== 11) erro("cpf", "Informe um CPF com 11 números.");
     if (!isValidEmail(dados.email)) erro("email", "Digite um e-mail válido.");
     if (dados.telefone.replace(/\D/g, "").length < 10) erro("telefone", "Informe um telefone com DDD.");
@@ -75,6 +75,7 @@ function initRegisterPage() {
       if (!resposta.ok) throw new Error(resultado.message || "Não foi possível realizar o cadastro.");
       showAlert(alertBox, "Cadastro realizado com sucesso! Você será direcionado ao login.", "success");
       form.reset();
+      resetPasswordVisibility(form);
       setTimeout(() => { window.location.href = "index.html"; }, 1600);
     } catch (erroRequisicao) {
       const mensagem = erroRequisicao.message === "Failed to fetch"

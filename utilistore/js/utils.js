@@ -32,9 +32,22 @@ function setFieldError(errorElement, message) {
 function togglePasswordVisibility(inputElement, buttonElement) {
   const isHidden = inputElement.type === "password";
   inputElement.type = isHidden ? "text" : "password";
-  buttonElement.textContent = isHidden ? "🙈" : "👁️";
+  buttonElement.querySelector("i").className = isHidden ? "bx bx-show" : "bx bx-hide";
   buttonElement.setAttribute(
     "aria-label",
     isHidden ? "Esconder senha" : "Mostrar senha"
   );
+}
+
+function isValidName(name) {
+  const chars = Array.from(name.replace(/\s/g, ""));
+  const letters = chars.filter(char => /\p{L}/u.test(char)).length;
+  return name.length >= 3 && name.length <= 150 && letters >= 2 && letters * 2 >= chars.length;
+}
+
+function resetPasswordVisibility(form) {
+  form.querySelectorAll(".toggle-password").forEach(button => {
+    const input = document.getElementById(button.dataset.target || "password");
+    if (input.type === "text") togglePasswordVisibility(input, button);
+  });
 }

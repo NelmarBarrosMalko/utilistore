@@ -564,8 +564,8 @@ async function initDashboard() {
 
     let hasError = false;
 
-    if (!name) {
-      setFieldError(nameError, "Informe seu nome completo.");
+    if (!isValidName(name)) {
+      setFieldError(nameError, "Informe um nome válido, com predominância de letras (3 a 150 caracteres).");
       hasError = true;
     }
 
@@ -594,15 +594,45 @@ async function initDashboard() {
       showAlert(profileAlert, "Perfil atualizado com sucesso!", "success");
     } catch (erro) { showAlert(profileAlert, erro.message, "error"); }
   });
+  const settingsMessage = document.getElementById("settingsMessage");
+  document.querySelectorAll(".toggle-password[data-target]").forEach(button => {
+    button.addEventListener("click", () => togglePasswordVisibility(document.getElementById(button.dataset.target), button));
+  });
+  let settingsBusy = false;
   for (const [id, rota, metodo] of [["senhaForm", "clientes/me/senha", "PUT"], ["excluirForm", "clientes/me", "DELETE"]]) {
     document.getElementById(id).addEventListener("submit", async event => {
       event.preventDefault();
-      if (metodo === "DELETE" && !confirm("Excluir sua conta permanentemente?")) return;
+      if (settingsBusy) return;
+      hideAlert(settingsMessage);
+      const dados = Object.fromEntries(new FormData(event.target));
+      const erroLocal = message => showAlert(settingsMessage, message, "error");
+      if (metodo === "PUT") {
+        if (!dados.senhaAtual) return erroLocal("Informe a senha atual.");
+        if (dados.senhaAtual === dados.novaSenha) return erroLocal("A nova senha deve ser diferente da senha atual.");
+        if (dados.novaSenha.length < 8 || !/[A-Za-z]/.test(dados.novaSenha) || !/\d/.test(dados.novaSenha) || new TextEncoder().encode(dados.novaSenha).length > 72) return erroLocal("Use ao menos 8 caracteres, com letras e números (até 72 bytes).");
+      } else {
+        if (!dados.senha) return erroLocal("Confirme sua senha.");
+        if (!confirm("Excluir sua conta permanentemente?")) return;
+      }
+      settingsBusy = true;
+      const buttons = document.querySelectorAll(".settings-card button[type=submit]");
+      buttons.forEach(button => button.disabled = true);
       try {
-        await contaApi(rota, metodo, Object.fromEntries(new FormData(event.target)));
-        if (metodo === "DELETE") { localStorage.removeItem(avatarKey); sair(); }
-        else { event.target.reset(); document.getElementById("settingsMessage").textContent = "Senha alterada."; }
-      } catch (erro) { document.getElementById("settingsMessage").textContent = erro.message; }
+        await contaApi(rota, metodo, dados);
+        if (metodo === "DELETE") {
+          localStorage.removeItem(avatarKey);
+          sessionStorage.setItem("utilistoreAccountDeleted", "1");
+          sair();
+        } else {
+          event.target.reset();
+          resetPasswordVisibility(event.target);
+          showAlert(settingsMessage, "Senha alterada com sucesso!", "success");
+        }
+      } catch (erro) { showAlert(settingsMessage, erro.message, "error"); }
+      finally {
+        settingsBusy = false;
+        buttons.forEach(button => button.disabled = false);
+      }
     });
   }
 

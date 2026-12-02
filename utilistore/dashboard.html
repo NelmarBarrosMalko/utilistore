@@ -200,9 +200,41 @@
 
       <div class="view" id="view-settings" hidden>
         <section class="welcome"><h1>Configurações</h1></section>
-        <div class="profile-form-card"><p id="settingsMessage" role="status"></p>
-          <form id="senhaForm"><h3>Alterar senha</h3><div class="field-group"><label>Senha atual <input name="senhaAtual" type="password" required></label></div><div class="field-group"><label>Nova senha <input name="novaSenha" type="password" minlength="8" required></label></div><button class="btn-primary">Alterar senha</button></form>
-          <hr><form id="excluirForm"><h3>Excluir conta</h3><div class="field-group"><label>Confirme a senha <input name="senha" type="password" required></label></div><button class="btn-primary">Excluir minha conta</button></form>
+        <div class="profile-form-card settings-card">
+          <div id="settingsMessage" class="alert" role="status" aria-live="polite" hidden></div>
+          <form id="senhaForm" novalidate>
+            <h3>Alterar senha</h3>
+            <div class="field-group">
+              <label class="field-label" for="senhaAtual">Senha atual</label>
+              <div class="input-with-icon">
+                <i class="bx bxs-lock-alt" aria-hidden="true"></i>
+                <input id="senhaAtual" name="senhaAtual" type="password" autocomplete="current-password" required>
+                <button type="button" class="toggle-password" data-target="senhaAtual" aria-label="Mostrar senha"><i class="bx bx-hide" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="novaSenha">Nova senha</label>
+              <div class="input-with-icon">
+                <i class="bx bxs-lock-alt" aria-hidden="true"></i>
+                <input id="novaSenha" name="novaSenha" type="password" autocomplete="new-password" required minlength="8">
+                <button type="button" class="toggle-password" data-target="novaSenha" aria-label="Mostrar senha"><i class="bx bx-hide" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <button class="btn-primary" type="submit">Alterar senha</button>
+          </form>
+          <hr>
+          <form id="excluirForm" novalidate>
+            <h3>Excluir conta</h3>
+            <div class="field-group">
+              <label class="field-label" for="senha">Confirme a senha</label>
+              <div class="input-with-icon">
+                <i class="bx bxs-lock-alt" aria-hidden="true"></i>
+                <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+                <button type="button" class="toggle-password" data-target="senha" aria-label="Mostrar senha"><i class="bx bx-hide" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <button class="btn-primary" type="submit">Excluir minha conta</button>
+          </form>
         </div>
       </div>
       <!-- ################ TELA: EM BREVE (demais itens do menu) ################ -->
